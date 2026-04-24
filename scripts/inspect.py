@@ -200,7 +200,7 @@ def cmd_similar(args) -> None:
         "annsField": "vector",
         "limit": args.top + 1,
         "outputFields": ["id", "text", "source"],
-        "searchParams": {"metricType": "COSINE", "params": {"nprobe": 16}},
+        "searchParams": {"metricType": "COSINE", "params": {"nprobe": 128}},
     }, args.milvus_url)
 
     print(f"{'#':<4} {'Score':<8} {'Source':<20} Text")

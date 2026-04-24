@@ -41,9 +41,15 @@ def get_embedding(text: str, embed_url: str) -> list[float]:
         sys.exit("ERROR: Cannot reach embedding service. Is the stack running?")
 
 
+def flush(milvus_url: str) -> None:
+    requests.post(f"{milvus_url}/v2/vectordb/collections/flush",
+                  json={"collectionName": COLLECTION}, timeout=30)
+
+
 def search(query: str, top_k: int, source: str | None, min_score: float,
            milvus_url: str, embed_url: str) -> None:
 
+    flush(milvus_url)
     vec = get_embedding(query, embed_url)
 
     payload: dict = {
@@ -52,7 +58,7 @@ def search(query: str, top_k: int, source: str | None, min_score: float,
         "annsField": "vector",
         "limit": top_k,
         "outputFields": ["id", "text", "source"],
-        "searchParams": {"metricType": "COSINE", "params": {"nprobe": 16}},
+        "searchParams": {"metricType": "COSINE", "params": {"nprobe": 128}},
     }
     if source:
         payload["filter"] = f"source == '{source}'"
@@ -68,12 +74,15 @@ def search(query: str, top_k: int, source: str | None, min_score: float,
     if data.get("code") != 0:
         sys.exit(f"Milvus error: {data.get('message', data)}")
 
-    hits = [h for h in data["data"] if h.get("distance", 0) >= min_score]
+    all_hits = data["data"]
+    hits = [h for h in all_hits if h.get("distance", 0) >= min_score] \
+           if min_score is not None else all_hits
 
     print(f'\nQuery : "{query}"')
     if source:
         print(f"Filter: source == {source!r}")
-    print(f"Top   : {top_k}   Min score: {min_score}\n")
+    score_label = f">= {min_score}" if min_score is not None else "all"
+    print(f"Top   : {top_k}   Score: {score_label}\n")
     print(f"{'#':<4} {'Score':<8} {'Source':<20} Text")
     print("─" * 80)
 
@@ -106,8 +115,8 @@ def main() -> None:
                         help="Number of results to return (default: 5)")
     parser.add_argument("--source", metavar="TAG",
                         help="Filter results to a specific source tag")
-    parser.add_argument("--min-score", type=float, default=0.0, metavar="SCORE",
-                        help="Minimum cosine similarity score 0–1 (default: 0.0)")
+    parser.add_argument("--min-score", type=float, default=None, metavar="SCORE",
+                        help="Minimum cosine similarity score, e.g. 0.3 (default: show all)")
     parser.add_argument("--milvus-url", default=MILVUS_URL)
     parser.add_argument("--embed-url", default=EMBED_URL)
     args = parser.parse_args()
