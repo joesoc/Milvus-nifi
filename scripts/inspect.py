@@ -13,11 +13,15 @@ Commands
     sources                  List all distinct source tags and their counts
     similar <id>             Find documents similar to an existing stored doc
 
-Run via Docker (no local Python deps needed):
+Run directly from the host (stack must be running):
+    python3 scripts/inspect.py <command>
+
+Run via Docker (when on a different machine or network):
     docker run --rm --network milvus-nifi_milvus-net \\
       -v $(pwd)/scripts:/scripts \\
       python:3.11-slim \\
-      bash -c "pip install requests -q && python /scripts/inspect.py <command>"
+      bash -c "pip install requests -q && python /scripts/inspect.py <command> \\
+               --milvus-url http://milvus:19530 --embed-url http://embedding-service:8080"
 """
 
 import argparse
@@ -26,8 +30,8 @@ from collections import Counter
 
 import requests
 
-EMBED_URL  = "http://embedding-service:8080"
-MILVUS_URL = "http://milvus:19530"
+EMBED_URL  = "http://localhost:8080"
+MILVUS_URL = "http://localhost:19530"
 COLLECTION = "documents"
 
 

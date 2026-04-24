@@ -137,13 +137,51 @@ curl -X POST http://localhost:19530/v2/vectordb/entities/search \
 
 ---
 
-## Running the End-to-End Test
+---
 
-After setup is complete, run the built-in test script to verify the whole pipeline:
+## Search Script
+
+Run semantic search from your terminal — no Docker needed:
 
 ```bash
-pip install requests pymilvus
-python scripts/test_pipeline.py
+python3 scripts/search.py "your query here"
+python3 scripts/search.py "your query here" --top 10
+python3 scripts/search.py "your query here" --source myfile.txt
+python3 scripts/search.py "your query here" --min-score 0.4
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--top N` | 5 | Number of results to return |
+| `--source TAG` | — | Filter to a specific source tag |
+| `--min-score N` | 0.0 | Only show results above this cosine similarity score |
+| `--milvus-url URL` | `http://localhost:19530` | Override Milvus address |
+| `--embed-url URL` | `http://localhost:8080` | Override embedding service address |
+
+---
+
+## Inspect Script
+
+Browse and manage the collection from your terminal:
+
+```bash
+python3 scripts/inspect.py stats               # row count, index, schema
+python3 scripts/inspect.py list                # all documents (paginated)
+python3 scripts/inspect.py list --source TAG   # filter by source tag
+python3 scripts/inspect.py sources             # source tag breakdown
+python3 scripts/inspect.py get <id>            # fetch one document by ID
+python3 scripts/inspect.py similar <id>        # find docs similar to a stored doc
+python3 scripts/inspect.py delete <id> [<id>]  # delete by ID (asks to confirm)
+```
+
+---
+
+## End-to-End Test Script
+
+Verifies the whole pipeline in one go:
+
+```bash
+python3 scripts/test_pipeline.py
 ```
 
 This will:

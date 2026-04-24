@@ -57,9 +57,26 @@ curl -X POST http://localhost:8888/ingest \
   -d '{"text": "Hello world — this is my first vector document!"}'
 ```
 
-You should get HTTP 200 back. Give Milvus a second to flush, then verify in Attu or by querying directly.
+You should get HTTP 200 back.
 
-## 5. Verify in the Attu UI
+## 5. Search and Inspect
+
+Scripts run directly from your terminal — no Docker required:
+
+```bash
+# Semantic search
+python3 scripts/search.py "your query text"
+python3 scripts/search.py "your query text" --top 10 --min-score 0.3
+
+# Browse the collection
+python3 scripts/inspect.py stats        # row count and schema
+python3 scripts/inspect.py list         # all documents
+python3 scripts/inspect.py sources      # breakdown by source tag
+```
+
+See [api-reference.md](api-reference.md) for the full list of flags and commands.
+
+## 6. Verify in the Attu UI
 
 Open http://localhost:3000 in your browser. Click on the `documents` collection → Query Data. You should see your document with its vector.
 

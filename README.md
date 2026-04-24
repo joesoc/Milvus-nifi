@@ -86,6 +86,25 @@ curl -X POST http://localhost:8888/ingest \
 
 `text` is the only required field. A random UUID is assigned as `id` if you don't supply one.
 
+## Searching and inspecting
+
+Both scripts run directly from the terminal once the stack is up:
+
+```bash
+# Semantic search
+python3 scripts/search.py "how does vector search work"
+python3 scripts/search.py "NiFi pipelines" --top 10 --min-score 0.3 --source docs
+
+# Browse the collection
+python3 scripts/inspect.py stats              # row count, index, schema
+python3 scripts/inspect.py list               # paginated document list
+python3 scripts/inspect.py list --source TAG  # filter by source
+python3 scripts/inspect.py sources            # breakdown by source tag
+python3 scripts/inspect.py get <id>           # fetch one document
+python3 scripts/inspect.py similar <id>       # find similar documents
+python3 scripts/inspect.py delete <id>        # delete by ID
+```
+
 ## Ports
 
 | URL | What it is |
